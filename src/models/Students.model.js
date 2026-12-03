@@ -341,6 +341,8 @@ export class Students {
       whereClause = { id: studentId };
     }
 
+    console.log("whereClause:", whereClause);
+
     try {
       return await prisma.student.findFirst({
         where: whereClause,
@@ -493,13 +495,13 @@ export class Students {
 
   /**
    * Obtiene las asignaturas pendientes de un estudiante
-   * @param {number} id_student
+   * @param {string} tuitionNumber
    * @return {Array<object>}
    */
-  static async pendingSubject(id_student) {
+  static async pendingSubject(tuitionNumber) {
     try {
       return await prisma.pending_subject.findMany({
-        where: { id_student: Number(id_student) },
+        where: { tuition_number: tuitionNumber },
       });
     } catch (error) {
       throw error;

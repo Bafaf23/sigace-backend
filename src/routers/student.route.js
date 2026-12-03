@@ -46,7 +46,7 @@ router.get(
 );
 
 router.get(
-  "/:id/record",
+  "/:tuitionNumber/record",
   verificarAutenticacion,
   permitirRoles("administrador", "estudiante"),
   getRecordStudent,
@@ -60,7 +60,7 @@ router.get(
 );
 
 router.get(
-  "/:id_student/subject-pending",
+  "/:tuitionNumber/subject-pending",
   verificarAutenticacion,
   permitirRoles("administrador", "director", "estudiante", "gestion"),
   getSubjectPending,

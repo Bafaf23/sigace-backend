@@ -286,18 +286,19 @@ export const reportCard = async (req, res) => {
 };
 
 /**
- ** Genera la planilla de incripcion de un estudiante
+ ** Genera la planilla de inscripcion de un estudiante
  *
  * @async
- * @function enrollmetP
+ * @function enrollmentPrint
  * @param {import("express").Request} req - Objeto de solicitud de Express.
  * @param {import("express").Response} res - Objeto de respuesta de Express.
  * @returns {Promise<import("express").Response>} Respuesta HTTP en formato JSON con la lista de escuelas.
  */
-export const enrollmetP = async (req, res) => {
+export const enrollmentPrint = async (req, res) => {
   const { tuition_number } = req.params;
   const SIG = req.user?.SIG;
   const id_period = req.user?.id_period;
+
   let browser = null;
 
   if (!SIG || !tuition_number) {

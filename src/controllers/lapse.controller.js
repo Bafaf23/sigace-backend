@@ -17,10 +17,9 @@ export const getLapses = async (req, res) => {
     const SIG = req.user?.SIG;
     const id_period = req.user?.id_period;
 
-    /* const SIG = "SIG3728";
-    const id_period = 2; */
 
     logger.info("Bunscando lapso...", { SIG: SIG, id_period: id_period });
+    
     const lapses = await Lapse.getLapses(SIG, id_period);
 
     if (!lapses || lapses.length === 0) {

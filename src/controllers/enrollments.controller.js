@@ -248,10 +248,10 @@ export const updatePreInscrip = async (req, res) => {
  */
 export const periodStudent = async (req, res) => {
   try {
-    const { id_student } = req.params;
+    const { tuitionNumber } = req.params;
 
-    if (!id_student) {
-      logger.error("El id del usuario es requerido");
+    if (!tuitionNumber) {
+      logger.error("El número de matrícula del estudiante es requerido");
       return res.status(400).json({
         success: false,
         code: "MISSING_STUDENT_ID",
@@ -260,8 +260,8 @@ export const periodStudent = async (req, res) => {
       });
     }
 
-    logger.info("🔃 Obteniando los peridos academicos de un estudiante...");
-    const periods = await Enrollments.periodEnrollmentStudent(id_student);
+    logger.info("Obteniando los peridos academicos de un estudiante...");
+    const periods = await Enrollments.periodEnrollmentStudent(tuitionNumber);
 
     if (!periods || periods.length === 0) {
       logger.error("Ocurrio un error en los periodos");

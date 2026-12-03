@@ -1,7 +1,7 @@
 import {
   sectionList,
   reportCard,
-  enrollmetP,
+  enrollmentPrint,
   sheetNote,
   resumenFinalE,
 } from "../controllers/reports.controller.js";
@@ -31,7 +31,7 @@ router.get(
   "/:tuition_number/enrollment",
   verificarAutenticacion,
   permitirRoles("administrador", "gestion"),
-  enrollmetP,
+  enrollmentPrint,
 );
 
 router.get(

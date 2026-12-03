@@ -482,10 +482,10 @@ export const getStudentNotEnrolled = async (req, res) => {
  * @returns {Promise<import("express").Response>} Respuesta HTTP en formato JSON con la lista de escuelas.
  */
 export const getStudentByID = async (req, res) => {
-  const id = req.params.id;
+  const tuitionNumber = req.params.id;
 
-  if (!id) {
-    logger.error(`El documento es necesario para realizar la consulta`);
+  if (!tuitionNumber) {
+    logger.error(`El numero de matricula es necesario para realizar la consulta`);
     return res.status(400).json({
       success: false,
       code: "MISSING_STUDENT_ID",
@@ -493,20 +493,13 @@ export const getStudentByID = async (req, res) => {
     });
   }
 
-  if (!Number.isSafeInteger(Number(id)) || Number(id) <= 0) {
-    return res.status(400).json({
-      success: false,
-      code: "INVALID_STUDENT_ID",
-      message: "El código ID del estudiante no es válido.",
-    });
-  }
 
   try {
-    const student = await Students.byID({ id });
+    const student = await Students.byID({ tuitionNumber });
 
     if (!student) {
       logger.error(
-        `No se encontro informacion relacionada con esta id_card: ${id}`,
+        `No se encontro informacion relacionada con esta matricula: ${tuitionNumber}`,
       );
       return res.status(404).json({
         success: false,
@@ -600,12 +593,12 @@ export const getStudentByID = async (req, res) => {
  * @returns {Promise<import("express").Response>} Respuesta HTTP en formato JSON con la lista de escuelas.
  */
 export const getRecordStudent = async (req, res) => {
-  const { id } = req.params;
-  let id_period = req.query.id_period || req.user.id_period;
+  const { tuitionNumber } = req.params;
+  let idPeriod = req.query.id_period;
   const SIG = req.user.SIG;
 
-  if (!id) {
-    logger.warn(`No se proporciono el id del estudiante.`);
+  if (!tuitionNumber) {
+    logger.warn(`No se proporciono el numero de matricula del estudiante.`);
     return res.status(400).json({
       success: false,
       code: "RECORD_STUDENT_ID_REQUIRED",
@@ -614,29 +607,30 @@ export const getRecordStudent = async (req, res) => {
     });
   }
 
-  if (!id_period) {
+  if (!idPeriod) {
     logger.info("El perido es requerido... iniciando sincronizacion...");
     const periods = await Academic_periods.getAcademicPeriods(SIG);
 
     const periodActive = periods.filter((period) => (period.is_active = true));
 
-    id_period = periodActive[0].id;
+    idPeriod = periodActive[0].id;
   }
   try {
-    logger.info(`Cargando récord académico del estudiante: ${id}`);
+    logger.info(`cargando record... ${tuitionNumber}`);
     const record = await Students.grade({
-      idStudent: id,
+      tuitionNumber,
       SIG,
-      idPeriod: id_period,
+      idPeriod,
     });
 
     if (!record || record.length === 0) {
-      logger.warn(`No se encontro el record academico del estudiante ${id}`);
+      logger.warn(`No se encontro el record academico del estudiante ${tuitionNumber}`);
       return res.status(404).json({
         success: false,
         code: "ACADEMIC_RECORD_EMPTY",
         message:
           "Historial en blanco: El alumno seleccionado no cuenta con calificaciones o evaluaciones cargadas.",
+          data: [],
       });
     }
 
@@ -715,6 +709,7 @@ export const getRecordStudent = async (req, res) => {
         subjects: subjects,
       };
     }); */
+
 
     return res.status(200).json({
       success: true,
@@ -824,28 +819,29 @@ export const getPreinscription = async (req, res) => {
  * @returns {Promise<import("express").Response>} Respuesta HTTP en formato JSON con la lista de escuelas.
  */
 export const getSubjectPending = async (req, res) => {
-  const { id_student } = req.params;
+  const { tuitionNumber } = req.params;
 
-  if (!id_student) {
+  if (!tuitionNumber) {
     return res.status(400).json({
       success: false,
       code: "MISSING_DELETE_SUBJECT_CODE",
-      message: "No se especificó el ID del estudiante.",
+      message: "No se especificó el número de matrícula del estudiante.",
     });
   }
 
   try {
     logger.info("Buscando asiganturas pendientes...");
-    const pending = await Students.pendingSubject(id_student);
+    const pending = await Students.pendingSubject(tuitionNumber);
 
-    if (!pending) {
+    if (!pending || pending.length === 0) {
       logger.info(
-        "El estudiante no tiene compromiso academico de años anteriores.",
+        `Sin registros de asignaturas pendientes para ${tuitionNumber}.`,
       );
       return res.status(404).json({
         success: false,
         code: "SUBJECT_ALREADY_DELETED",
         message: "Este estudante no tiene materia pendientes.",
+        data: [],
       });
     }
 

@@ -41,7 +41,7 @@ router.post(
 );
 
 router.get(
-  "/:id_student/enrollments",
+  "/:tuitionNumber/enrollments",
   verificarAutenticacion,
   permitirRoles("administrador", "estudiante"),
   periodStudent,

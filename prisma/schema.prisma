@@ -398,12 +398,12 @@ enum pending_subject_status {
 
 model pending_subject {
   id               Int                     @id @default(autoincrement())
-  id_student       Int
+  tuition_number   String                  @db.VarChar(20)
   id_subject       String                  @db.VarChar(20)
   id_period_origin Int
   status           pending_subject_status?
 
-  student       student          @relation(fields: [id_student], references: [id])
+  student       student          @relation(fields: [tuition_number], references: [tuition_number])
   subject       subject          @relation(fields: [id_subject], references: [code_subject])
   period_origin academic_periods @relation(fields: [id_period_origin], references: [id])
 

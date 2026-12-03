@@ -15,11 +15,13 @@ export class Enrollments {
    * @param {number} id_student - id del estudiante
    * @param {object}
    */
-  static async periodEnrollmentStudent(id_student) {
+  static async periodEnrollmentStudent(tuitionNumber) {
     try {
       const row = await prisma.enrollment.findMany({
         where: {
-          id_student: Number(id_student),
+          student: {
+            tuition_number: tuitionNumber,
+          },
         },
         select: {
           status: true,
