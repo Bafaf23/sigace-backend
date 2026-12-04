@@ -1,4 +1,3 @@
-import { Router } from "express";
 import {
   createGrade,
   getGradeStudents,
@@ -8,10 +7,16 @@ import {
   verificarAutenticacion,
   permitirRoles,
 } from "../middlewares/auth.middleware.js";
+import { Router } from "express";
 
 const router = Router();
 
-router.put("/", verificarAutenticacion, permitirRoles("profesor"), createGrade);
+router.put(
+  "/",
+  verificarAutenticacion,
+  permitirRoles("profesor", "administrador"),
+  createGrade,
+);
 
 router.get(
   "/:id_load_academic/activity",
