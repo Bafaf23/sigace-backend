@@ -45,6 +45,7 @@ export const createUser = async (req, res) => {
 
   try {
     const document = (req.body.documentType + req.body.document).trim();
+
     const rawDocument = req.body.document ? String(req.body.document) : "";
     const passgeneric = rawDocument.substring(0, 4) + "@2026";
 
