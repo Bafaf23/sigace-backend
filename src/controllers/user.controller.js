@@ -6,15 +6,22 @@ function formatText(text) {
   if (typeof text !== "string" || !text.trim()) {
     return "";
   }
-  const cleanStr = text.trim();
+  const name = text.split(" ")[0];
+  const lastName = text.split(" ").slice(1).join(" ");
 
   const regexPermitido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]+$/;
 
-  if (!regexPermitido.test(cleanStr)) {
+  if (!regexPermitido.test(name) || !regexPermitido.test(lastName)) {
     logger.warn("El texto contiene caracteres no permitidos.");
     return null;
   }
-  return cleanStr.charAt(0).toUpperCase() + cleanStr.slice(1).toLowerCase();
+
+  const formattedName =
+    name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+  const formattedLastName =
+    lastName.charAt(0).toUpperCase() + lastName.slice(1).toLowerCase();
+
+  return `${formattedName} ${formattedLastName}`;
 }
 
 /**
@@ -44,7 +51,7 @@ export const createUser = async (req, res) => {
     const now = new Date();
 
     if (new Date(req.body.birthDate) >= now) {
-      logger.error("La ficha ingresada no es correcta", {
+      logger.error("La fecha  ingresada no es correcta", {
         birthDate: req.body.birthDate,
       });
       return res.status(400).json({
@@ -53,7 +60,7 @@ export const createUser = async (req, res) => {
       });
     }
 
-    const formattedName = formatText(req.body.name);
+    const formattedName = formatText(req.body.name).split(" ")[0];
     const SIG = req.body.SIG ? req.body.SIG : req.user.SIG;
 
     const user = await Users.create({
