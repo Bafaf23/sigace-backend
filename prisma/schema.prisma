@@ -237,6 +237,9 @@ model student {
   tuition_number    String            @unique @db.VarChar(255)
   allergies         String?           @db.Text
   medical_condition String?           @db.Text
+  country            String?            @db.VarChar(50)
+  municipality       String?           @db.VarChar(50)
+  state             String?            @db.VarChar(50)
   weight            Int
   height            Int
   shirt_size        String            @db.VarChar(50)

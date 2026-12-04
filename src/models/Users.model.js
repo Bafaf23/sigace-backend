@@ -282,6 +282,9 @@ export class Users {
                 gender: user.gender,
                 birth_date: user.birthDate ? new Date(user.birthDate) : null,
                 condition: "nuevo_ingreso",
+                country: user.country || null,
+                municipality: user.municipality || null,
+                state: user.state || null,
               },
               select: {
                 tuition_number: true,
