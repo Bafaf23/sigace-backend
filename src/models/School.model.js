@@ -116,6 +116,7 @@ export class School {
         rif: rows.RIF,
         is_active: rows.is_active,
         subdomain: rows.subdomain,
+        logo: rows.logo,
         cdcee: {
           id: rows.cdcee.id,
           name: rows.cdcee.name,

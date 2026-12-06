@@ -1,4 +1,3 @@
-import { Router } from "express";
 import {
   createSection,
   getSections,
@@ -8,6 +7,7 @@ import {
   verificarAutenticacion,
   permitirRoles,
 } from "../middlewares/auth.middleware.js";
+import { Router } from "express";
 
 const router = Router();
 
@@ -34,7 +34,7 @@ router.get(
 router.get(
   "/:id_section/students",
   verificarAutenticacion,
-  permitirRoles("administrador", "profesor", "director"),
+  permitirRoles("administrador", "gestion", "profesor", "director"),
   getStudentsBySection,
 );
 

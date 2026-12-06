@@ -504,7 +504,6 @@ export class Users {
 
   /**
    * Cambia la contraseña de un usuario
-   * TODO: remplazar sql por prisma
    * @param {number} id - ID del usuario
    * @param {string} newPassword - Nueva contraseña del usuario
    * @returns {boolean} True si la contraseña se cambió correctamente, false si no se pudo cambiar
@@ -513,22 +512,17 @@ export class Users {
     try {
       const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-      const [result] = await pool.query(
-        "UPDATE users SET pass = ?, is_first_login = ? WHERE id = ?",
-        [hashedPassword, 0, id],
-      );
+      const result = await prisma.users.update({
+        where: {
+          id: Number(id),
+        },
+        data: {
+          pass: hashedPassword,
+          is_first_login: false,
+        },
+      });
 
-      if (result.affectedRows === 0) {
-        return false;
-      }
-
-      const [users] = await pool.query("SELECT pass FROM users WHERE id = ?", [
-        id,
-      ]);
-
-      return users[0]
-        ? await bcrypt.compare(newPassword, users[0].pass)
-        : false;
+      return result ? await bcrypt.compare(newPassword, result.pass) : false;
     } catch (error) {
       console.error("Error al cambiar la contraseña:", error);
       return false;
