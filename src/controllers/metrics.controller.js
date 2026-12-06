@@ -29,12 +29,13 @@ export const admiMetrics = async (req, res) => {
     const SIG = req.user.SIG;
     const periodId = Number(req.user.id_period);
     logger.info("calcualando metricas...");
-    const [studentsRes, teachersRes, subjectsRes, sectionRes] =
+    const [studentsRes, teachersRes, subjectsRes, sectionRes, genderRes] =
       await Promise.all([
         Students.count(SIG),
         Teachers.count(SIG),
         Subject.count(SIG),
         Sections.count(SIG, periodId),
+        Students.countGender(SIG),
       ]);
 
     logger.info("Ok, metics admin");
@@ -43,6 +44,7 @@ export const admiMetrics = async (req, res) => {
       teachers: teachersRes,
       sections: sectionRes,
       subject: subjectsRes,
+      gender: genderRes,
     });
   } catch (error) {
     console.error(error);

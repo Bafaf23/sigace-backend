@@ -37,6 +37,7 @@ model school {
   is_active          Boolean     @default(true)
   subdomain          String?     @unique
   is_enrollment_open Boolean     @default(false)
+  logo               String?
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt

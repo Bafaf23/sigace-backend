@@ -341,8 +341,6 @@ export class Students {
       whereClause = { id: studentId };
     }
 
-    console.log("whereClause:", whereClause);
-
     try {
       return await prisma.student.findFirst({
         where: whereClause,
@@ -673,5 +671,30 @@ export class Students {
         SIG: SIG,
       },
     });
+  }
+
+  /**
+   * Cuenta a todos los estudiantes registrados
+   * @param {string} SIG
+   * @returns {number}
+   */
+  static async countGender(SIG) {
+    const count = await prisma.student.findMany({
+      where: {
+        SIG: SIG,
+      },
+    });
+
+    let countMale = 0;
+    let countFemale = 0;
+
+    for (const student of count) {
+      if (student.gender === "M") {
+        countMale++;
+      } else if (student.gender === "F") {
+        countFemale++;
+      }
+    }
+    return [{ name: "Estudiantes", male: countMale, female: countFemale }];
   }
 }

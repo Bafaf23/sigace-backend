@@ -57,7 +57,7 @@ export class Grade {
         select: {
           id: true,
           grade: true,
-          id_student: true,
+          tuition_number: true,
           id_evaluation: true,
           student: {
             select: {

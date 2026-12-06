@@ -8,10 +8,11 @@ import express from "express";
 const router = express.Router();
 
 router.get("/sudo", verificarAutenticacion, permitirRoles("sudo"), sudoMetrics);
+
 router.get(
   "/admin",
   verificarAutenticacion,
-  permitirRoles("administrador"),
+  permitirRoles("administrador", "director", "gestion", "subdirector"),
   admiMetrics,
 );
 

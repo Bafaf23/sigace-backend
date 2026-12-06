@@ -29,7 +29,15 @@ router.post("/inscripOnline", createUser);
 router.post(
   "/changePassword",
   verificarAutenticacion,
-  permitirRoles("sudo", "administrador", "profesor", "estudiante", "director"),
+  permitirRoles(
+    "sudo",
+    "administrador",
+    "profesor",
+    "estudiante",
+    "director",
+    "gestion",
+    "subdirector",
+  ),
   changePassword,
 );
 router.delete(

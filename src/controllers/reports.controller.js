@@ -329,17 +329,9 @@ export const enrollmentPrint = async (req, res) => {
       });
     }
 
-    const nameLogo = school.logo_school || "default.png";
-    const rutaDelLogo = path.join(process.cwd(), "public", "logos", nameLogo);
-    let logoBase64 = "";
+    const logo = `${process.env.R2_PUBLIC_URL}/${school.logo}`;
 
-    if (fs.existsSync(rutaDelLogo)) {
-      const imagenBuffer = fs.readFileSync(rutaDelLogo);
-      const formato = path.extname(nameLogo).replace(".", "");
-      logoBase64 = `data:image/${formato};base64,${imagenBuffer.toString("base64")}`;
-    }
-
-    const htmlContent = enrollmentP(student, school, logoBase64);
+    const htmlContent = enrollmentP(student, school, logo);
 
     browser = await puppeteer.launch(LAUNCH_ARGS);
     const page = await browser.newPage();

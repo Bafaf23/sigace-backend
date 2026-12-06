@@ -22,14 +22,14 @@ router.post(
 router.get(
   "/",
   verificarAutenticacion,
-  permitirRoles("administrador"),
+  permitirRoles("administrador", "gestion", "director", "subdirector"),
   getApprovedStudents,
 );
 
 router.post(
   "/",
   verificarAutenticacion,
-  permitirRoles("administrador"),
+  permitirRoles("administrador", "gestion", "director", "subdirector"),
   academicClosure,
 );
 
