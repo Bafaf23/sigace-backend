@@ -681,7 +681,7 @@ export class Students {
   }
 
   /**
-   * Cuenta a todos los estudiantes registrados
+   * Cuenta a todos los estudiantes por genero
    * @param {string} SIG
    * @returns {number}
    */
@@ -734,5 +734,52 @@ export class Students {
     }, []);
 
     return Object.values(studentPeriod);
+  }
+
+  static async enrollmentPA(SIG) {
+    const enrollment = await prisma.enrollment.findMany({
+      where: {
+        id_period: { not: null },
+        student: {
+          is: { SIG },
+        },
+      },
+      include: {
+        period: {
+          select: {
+            name: true,
+            id: true,
+          },
+        },
+      },
+    });
+
+    const enrollmentPerid = enrollment.reduce((acc, enrollment) => {
+      const idPeriod = enrollment.id_period;
+      const namePeriod = enrollment.period.name;
+
+      if (idPeriod === null || !namePeriod) return acc;
+
+      if (!acc[idPeriod]) {
+        acc[idPeriod] = {
+          period: namePeriod,
+          name: "Estudiantes",
+          aplazados: 0,
+          aprobados: 0,
+          reprobados: 0,
+        };
+      }
+
+      if (enrollment.status == "aprobado") {
+        acc[idPeriod].aprobados++;
+      } else if (enrollment.status == "reprobado") {
+        acc[idPeriod].reprobados++;
+      } else if (enrollment.status == "materia pendiente") {
+        acc[idPeriod].aplazados++;
+      }
+      return acc;
+    }, []);
+
+    return enrollmentPerid;
   }
 }
