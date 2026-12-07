@@ -370,6 +370,13 @@ export class Students {
           enrollments: {
             select: {
               id: true,
+              period: {
+                select: {
+                  id: true,
+                  name: true,
+                  is_active: true,
+                },
+              },
               section: {
                 select: {
                   name: true,
@@ -679,22 +686,53 @@ export class Students {
    * @returns {number}
    */
   static async countGender(SIG) {
-    const count = await prisma.student.findMany({
+    const enrollments = await prisma.enrollment.findMany({
       where: {
-        SIG: SIG,
+        id_period: { not: null },
+        student: {
+          is: { SIG },
+        },
+      },
+      include: {
+        period: {
+          select: {
+            name: true,
+          },
+        },
+        student: {
+          select: {
+            gender: true,
+          },
+        },
       },
     });
 
-    let countMale = 0;
-    let countFemale = 0;
+    const studentPeriod = enrollments.reduce((acc, enrollment) => {
+      const periodId = enrollment.id_period;
+      const periodName = enrollment.period?.name;
 
-    for (const student of count) {
-      if (student.gender === "M") {
-        countMale++;
-      } else if (student.gender === "F") {
-        countFemale++;
+      if (periodId === null || !periodName) {
+        return acc;
       }
-    }
-    return [{ name: "Estudiantes", male: countMale, female: countFemale }];
+
+      if (!acc[periodId]) {
+        acc[periodId] = {
+          period: periodName,
+          name: "Estudiantes",
+          male: 0,
+          female: 0,
+        };
+      }
+
+      if (enrollment.student.gender === "M") {
+        acc[periodId].male++;
+      } else if (enrollment.student.gender === "F") {
+        acc[periodId].female++;
+      }
+
+      return acc;
+    }, []);
+
+    return Object.values(studentPeriod);
   }
 }

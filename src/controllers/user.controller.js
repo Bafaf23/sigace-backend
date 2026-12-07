@@ -11,9 +11,17 @@ function formatText(text) {
 
   const regexPermitido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s]+$/;
 
-  if (!regexPermitido.test(name) || !regexPermitido.test(lastName)) {
-    logger.warn("El texto contiene caracteres no permitidos.");
-    return null;
+  if (!regexPermitido.test(name) && !regexPermitido.test(lastName)) {
+    logger.warn("El texto contiene caracteres no permitidos.", {
+      lastName,
+      name,
+    });
+    return res.status(400).json({
+      success: false,
+      code: "INVALID_CHARACTERS",
+      message:
+        "El nombre o apellido contiene caracteres no permitidos. Solo se permiten letras, números y espacios.",
+    });
   }
 
   const formattedName =

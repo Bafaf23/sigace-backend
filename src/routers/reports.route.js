@@ -4,6 +4,7 @@ import {
   enrollmentPrint,
   sheetNote,
   resumenFinalE,
+  studentCertificate,
 } from "../controllers/reports.controller.js";
 import {
   verificarAutenticacion,
@@ -59,5 +60,12 @@ router.get(
   verificarAutenticacion,
   permitirRoles("administrador", "gestion", "director", "subdirector"),
   resumenFinalE,
+);
+
+router.get(
+  "/:tuition_number/certificado-estudio",
+  verificarAutenticacion,
+  permitirRoles("administrador", "gestion", "director", "subdirector"),
+  studentCertificate,
 );
 export default router;
