@@ -13,8 +13,8 @@ import { boletaTemplate } from "../templates/boleta.template.js";
 import { listSection } from "../templates/listSectio.template.js";
 import { noteSheet } from "../templates/noteSheet.template.js";
 import { reporteFinalRendimientoEstudiantil } from "../templates/reporteFinalRendimientoEstudiantil.template.js";
+import { studyCertificateP } from "../templates/studyCertificate.template.js";
 import logger from "../utils/logger.js";
-import { promises } from "dns";
 import fs from "fs";
 import path from "path";
 import puppeteer from "puppeteer";
@@ -633,5 +633,71 @@ export const resumenFinalE = async (req, res) => {
     return res.send(pdfBuffer);
   } catch (error) {
     console.error(error);
+  }
+};
+
+export const studentCertificate = async (req, res) => {
+  const SIG = req.user?.SIG;
+  const { tuition_number } = req.params;
+
+  if (!SIG || !tuition_number) {
+    return res.status(400).json({
+      success: false,
+      code: "INCOMPLETE_CERTIFICATE_PARAMS",
+      message:
+        "Los parámetros institucionales y del estudiante son requeridos para generar la constancia de estudio.",
+    });
+  }
+
+  try {
+    logger.info("Generando constancia de estudio...");
+    const [student, school] = await Promise.all([
+      Students.byID({ tuitionNumber: tuition_number }),
+      School.getSchoolBySIG(SIG),
+    ]);
+
+    if (!student || !school) {
+      return res.status(404).json({
+        success: false,
+        code: "CERTIFICATE_DATA_NOT_FOUND",
+        message:
+          "No se encontró la información completa requerida para generar la constancia de estudio.",
+      });
+    }
+
+    const logoSchool = `${process.env.R2_PUBLIC_URL}/${school.logo}`;
+
+    const htmlContent = studyCertificateP(student, school, logoSchool);
+
+    let browser = null;
+    browser = await puppeteer.launch(LAUNCH_ARGS);
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1400, height: 900 });
+    await page.setContent(htmlContent, { waitUntil: "networkidle0" });
+
+    const pdfCertify = await page.pdf({
+      format: "letter",
+      printBackground: true,
+      preferCSSPageSize: false,
+      margin: { top: "15mm", right: "15mm", bottom: "15mm", left: "15mm" },
+    });
+
+    await browser.close();
+
+    const fileName = `Constacia-E-${student.tuitionNumber}-${school.academic_period.name}`;
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${fileName}"`);
+    res.setHeader("Content-Length", pdfCertify.length);
+    logger.info("Exito, planilla generada");
+    return res.send(pdfCertify);
+  } catch (error) {
+    console.error("❌ Error al generar la constancia de estudio:", error);
+    return res.status(500).json({
+      success: false,
+      code: "CERTIFICATE_GENERATION_ERROR",
+      message:
+        "Ocurrió un error interno al intentar generar la constancia de estudio.",
+    });
   }
 };

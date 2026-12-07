@@ -432,7 +432,7 @@ export class Users {
   static async getUserByEmail(email) {
     try {
       const row = await prisma.users.findFirst({
-        where: { email },
+        where: { email, is_active: true },
         select: {
           id: true,
           email: true,

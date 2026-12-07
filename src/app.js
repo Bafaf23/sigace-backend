@@ -31,6 +31,7 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 app.use(requestLogger);
+app.use(subdomainHandler);
 
 const isProduction = process.env.NODE_ENV === "production";
 

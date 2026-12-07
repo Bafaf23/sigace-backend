@@ -69,6 +69,13 @@ export class School {
           SIG,
         },
         include: {
+          academic_periods: {
+            select: {
+              id: true,
+              name: true,
+              is_active: true,
+            },
+          },
           user_schools: {
             select: {
               user: {
@@ -101,6 +108,10 @@ export class School {
         return acc;
       }, {});
 
+      const peridoActive = rows.academic_periods.find(
+        (period) => period.is_active === true,
+      );
+
       return {
         SIG: rows.SIG,
         code_DEA: rows.DEA_CODE,
@@ -117,6 +128,7 @@ export class School {
         is_active: rows.is_active,
         subdomain: rows.subdomain,
         logo: rows.logo,
+        academic_period: peridoActive,
         cdcee: {
           id: rows.cdcee.id,
           name: rows.cdcee.name,
