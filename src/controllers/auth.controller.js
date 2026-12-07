@@ -34,7 +34,7 @@ export const login = async (req, res) => {
   }
 
   try {
-    const school = await School.checkSubdomain(String(subdomain));
+    const school = subdomain ? await School.checkSubdomain(subdomain) : null;
     const user = await Users.getUserByEmail(email);
 
     if (!user) {
@@ -50,7 +50,7 @@ export const login = async (req, res) => {
     }
 
     const userId = user.id;
-    const roleName = user.role || "usuario";
+    const roleName = user.role;
 
     const passwordMatch = await bcrypt.compare(password, user.pass);
 
@@ -73,9 +73,23 @@ export const login = async (req, res) => {
     // Extraer SIG con fallbacks seguros para evitar que Prisma reciba null/undefined
     const SIG = user?.SIG;
 
-    const isAdmin = ["administrador", "sudo", "director"].includes(
-      roleName.toLowerCase(),
-    );
+    if (!school || SIG !== school.SIG) {
+      logger.warn(
+        "Intento de inicio de sesión bloqueado: el SIG del usuario no corresponde al colegio.",
+        { id: userId },
+      );
+      return res.status(401).json({
+        success: false,
+        message: "Verifica el nombre de tu colegio.",
+      });
+    }
+
+    const isAdmin = [
+      "administrador",
+      "director",
+      "subdirector",
+      "gestion",
+    ].includes(roleName.toLowerCase());
 
     let studentId = null;
     if (roleName.toLowerCase() === "estudiante") {
@@ -147,7 +161,7 @@ export const login = async (req, res) => {
         mustChangePassword,
       },
       process.env.JWT_SECRET,
-      { expiresIn: mustChangePassword ? "15m" : "1h" },
+      { expiresIn: mustChangePassword ? "15m" : "3h" },
     );
 
     const cookieOptions = {
