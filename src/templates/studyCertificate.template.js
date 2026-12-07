@@ -19,9 +19,12 @@ export const studyCertificateP = (student, school, logoSchool) => {
   console.log(enrollmentActive);
 
   // Datos dinámicos con fallbacks seguros
-  const directorName =
-    `${school?.usersByRole?.director[0].name} ${school?.usersByRole?.director[0].last_name} ` ||
-    "[Nombre y Apellido del Director]";
+  const director = school?.usersByRole?.director?.[0];
+
+  const directorName = director
+    ? `${director.name} ${director.last_name}`
+    : "[Nombre y Apellido del Director]";
+
   const directorId =
     school?.usersByRole?.director[0].id_card || "[V-XX.XXX.XXX]";
   const directorRole = school?.usersByRole?.director[0].role.name
