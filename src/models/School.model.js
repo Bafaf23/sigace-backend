@@ -253,6 +253,7 @@ export class School {
       const count = await prisma.school.findUnique({
         where: {
           subdomain: subdomain,
+          is_active: true,
         },
       });
 
