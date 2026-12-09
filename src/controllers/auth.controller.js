@@ -70,26 +70,30 @@ export const login = async (req, res) => {
       });
     }
 
-    // Extraer SIG con fallbacks seguros para evitar que Prisma reciba null/undefined
-    const SIG = user?.SIG;
-
-    if (!school || SIG !== school.SIG) {
-      logger.warn(
-        "Intento de inicio de sesión bloqueado: el SIG del usuario no corresponde al colegio.",
-        { id: userId },
-      );
-      return res.status(401).json({
-        success: false,
-        message: "Verifica el nombre de tu colegio.",
-      });
-    }
-
     const isAdmin = [
       "administrador",
       "director",
       "subdirector",
       "gestion",
     ].includes(roleName.toLowerCase());
+
+    const isSudo = ["sudo"].includes(roleName.toLowerCase());
+
+    const SIG = isSudo ? null : (user?.SIG ?? null);
+
+    if (!isSudo) {
+      if (!school || SIG !== school.SIG) {
+        logger.warn(
+          "Intento de inicio de sesión bloqueado: el SIG del usuario no corresponde al colegio.",
+          { id: userId },
+        );
+        return res.status(401).json({
+          success: false,
+          message:
+            "Estas intentando ingresar a un liceo donde no estas registrado, por favor verifica al URL e intanta de nuevo. Si el problema persiste ponte en contacto con el departamento de control de estudio.",
+        });
+      }
+    }
 
     let studentId = null;
     if (roleName.toLowerCase() === "estudiante") {

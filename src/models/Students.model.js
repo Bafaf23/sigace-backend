@@ -344,6 +344,7 @@ export class Students {
     try {
       return await prisma.student.findFirst({
         where: whereClause,
+
         include: {
           user: {
             select: {
