@@ -485,7 +485,9 @@ export const getStudentByID = async (req, res) => {
   const tuitionNumber = req.params.id;
 
   if (!tuitionNumber) {
-    logger.error(`El numero de matricula es necesario para realizar la consulta`);
+    logger.error(
+      `El numero de matricula es necesario para realizar la consulta`,
+    );
     return res.status(400).json({
       success: false,
       code: "MISSING_STUDENT_ID",
@@ -493,9 +495,9 @@ export const getStudentByID = async (req, res) => {
     });
   }
 
-
   try {
     const student = await Students.byID({ tuitionNumber });
+    console.log(student);
 
     if (!student) {
       logger.error(
@@ -514,12 +516,28 @@ export const getStudentByID = async (req, res) => {
       isArray: Array.isArray(student),
     });
 
+    const hoy = new Date();
+    const nacimiento = new Date(student.birth_date);
+
+    let age = hoy.getFullYear() - nacimiento.getFullYear();
+    const diferenciaMes = hoy.getMonth() - nacimiento.getMonth();
+    if (
+      diferenciaMes < 0 ||
+      (diferenciaMes === 0 && hoy.getDate() < nacimiento.getDate())
+    ) {
+      age--;
+    }
+
     const currentEnrollment = student.enrollments?.[0] || null;
 
     const formattedStudent = {
       id: student.id,
       tuitionNumber: student.tuition_number,
       condition: student.condition,
+      state: student.state,
+      municipality: student.municipality,
+      created_at: student.created_at,
+      updated_at: student.updated_at,
 
       studentInfo: {
         idCard: student.user?.id_card,
@@ -530,6 +548,7 @@ export const getStudentByID = async (req, res) => {
         phone: student.user?.phone,
         gender: student.gender,
         birthDate: student.birth_date,
+        age: age,
       },
 
       school: {
@@ -624,13 +643,15 @@ export const getRecordStudent = async (req, res) => {
     });
 
     if (!record || record.length === 0) {
-      logger.warn(`No se encontro el record academico del estudiante ${tuitionNumber}`);
+      logger.warn(
+        `No se encontro el record academico del estudiante ${tuitionNumber}`,
+      );
       return res.status(404).json({
         success: false,
         code: "ACADEMIC_RECORD_EMPTY",
         message:
           "Historial en blanco: El alumno seleccionado no cuenta con calificaciones o evaluaciones cargadas.",
-          data: [],
+        data: [],
       });
     }
 
@@ -709,7 +730,6 @@ export const getRecordStudent = async (req, res) => {
         subjects: subjects,
       };
     }); */
-
 
     return res.status(200).json({
       success: true,
