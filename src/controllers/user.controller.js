@@ -416,7 +416,9 @@ export const getProfile = async (req, res) => {
 
   try {
     const usersList = await Users.getUserById(req.user.id);
-    const school = await School.getSchoolBySIG(req.user.SIG);
+    const school = req.user.SIG
+      ? await School.getSchoolBySIG(req.user.SIG)
+      : null;
 
     if (!usersList) {
       logger.error("No se localizo el perfil solicitado.");
