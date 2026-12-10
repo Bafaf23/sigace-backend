@@ -1,3 +1,4 @@
+import { School } from "../models/School.model.js";
 import { Users } from "../models/Users.model.js";
 import { welcomeEmail } from "../services/resend.service.js";
 import logger from "../utils/logger.js";
@@ -415,6 +416,7 @@ export const getProfile = async (req, res) => {
 
   try {
     const usersList = await Users.getUserById(req.user.id);
+    const school = await School.getSchoolBySIG(req.user.SIG);
 
     if (!usersList) {
       logger.error("No se localizo el perfil solicitado.");
@@ -432,6 +434,7 @@ export const getProfile = async (req, res) => {
       success: true,
       code: "PROFILE_RETRIEVED",
       data: usersList,
+      school,
     });
   } catch (error) {
     console.error("❌ Error en getProfile:", error);
