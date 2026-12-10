@@ -355,41 +355,10 @@ export class Users {
       const row = await prisma.users.findUnique({
         where: { id: Number(id), is_active: true },
         include: {
-          user_schools: {
-            include: {
-              school: true,
-            },
-          },
-          student_profile: {
-            include: {
-              school: {
-                select: {
-                  SIG: true,
-                  school_name: true,
-                },
-              },
-            },
-          },
-          teacher_profile: {
-            include: {
-              school: {
-                select: {
-                  SIG: true,
-                  school_name: true,
-                },
-              },
-            },
-          },
-          administrator_profile: {
-            include: {
-              school: {
-                select: {
-                  SIG: true,
-                  school_name: true,
-                },
-              },
-            },
-          },
+          user_schools: true,
+          student_profile: true,
+          teacher_profile: true,
+          administrator_profile: true,
           role: true,
         },
       });
@@ -414,6 +383,7 @@ export class Users {
           row.teacher_profile?.school ||
           row.administrator_profile?.school ||
           null,
+        administrators: row.user_schools,
       };
 
       return user;

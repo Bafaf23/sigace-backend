@@ -29,13 +29,24 @@ export class School {
       const schools = await prisma.school.findMany({
         include: {
           user_schools: {
+            where: {
+              is_active: true,
+            },
             include: {
               user: {
                 select: {
                   id: true,
+                  id_card: true,
                   name: true,
                   last_name: true,
-                  role: true,
+                  email: true,
+                  phone: true,
+                  is_active: true,
+                  role: {
+                    select: {
+                      name: true,
+                    },
+                  },
                 },
               },
             },
@@ -43,13 +54,34 @@ export class School {
         },
       });
 
-      const formattedSchools = schools.map((school) => ({
-        SIG: school.SIG,
-        name: school.school_name,
-        type: school.type,
-        subdomain: school.subdomain,
-        is_active: school.is_active,
-      }));
+      const formattedSchools = schools.map((school) => {
+        const director = school.user_schools
+          .map(({ user }) => user)
+          .find(
+            (user) =>
+              user.is_active &&
+              user.role?.name?.toLowerCase() === "director",
+          );
+
+        return {
+          SIG: school.SIG,
+          name: school.school_name,
+          type: school.type,
+          subdomain: school.subdomain,
+          is_active: school.is_active,
+          director: director
+            ? {
+                id: director.id,
+                id_card: director.id_card,
+                name: director.name,
+                last_name: director.last_name,
+                email: director.email,
+                phone: director.phone,
+                role: director.role.name,
+              }
+            : null,
+        };
+      });
 
       return formattedSchools;
     } catch (error) {
@@ -77,6 +109,9 @@ export class School {
             },
           },
           user_schools: {
+            where: {
+              is_active: true,
+            },
             select: {
               user: {
                 select: {
@@ -84,6 +119,9 @@ export class School {
                   id_card: true,
                   name: true,
                   last_name: true,
+                  email: true,
+                  phone: true,
+                  is_active: true,
                   role: {
                     select: {
                       name: true,
@@ -97,7 +135,15 @@ export class School {
         },
       });
 
+      if (!rows) {
+        return null;
+      }
+
       const usersByRole = rows.user_schools.reduce((acc, item) => {
+        if (!item.user.is_active) {
+          return acc;
+        }
+
         const roleUser = item.user.role.name || "Sin Rol";
 
         if (!acc[roleUser]) {
@@ -253,6 +299,7 @@ export class School {
       const count = await prisma.school.findUnique({
         where: {
           subdomain: subdomain,
+          is_active: true,
         },
       });
 
